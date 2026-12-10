@@ -3,10 +3,10 @@
     <div class="Projects-container">
         @for (project of projects; track project.id) {
             <div class="project-image" style="background-image: url({{project.imageUrl}});">
-                <div class="project-content"
-                    (click)="openOverlay(project)"
-                    (mouseenter)="startHover(project)"
-                    (mouseleave)="cancelHover()">
+                <div class="project-content" #card
+                    (click)="openOverlay(project, card)"
+                    (mouseenter)="startHover(project, card)"
+                    (mouseleave)="leaveCard()">
                     <h3>{{project.name}}</h3>
                     <div class="techs">
                         @for (tech of project.iconsTech; track $index) {
@@ -20,28 +20,40 @@
 </div>
 
 @if (selectedProject; as project) {
-    <div class="project-backdrop" (click)="closeOverlay()"></div>
-    <div class="view-project" role="dialog" aria-modal="true" [attr.aria-label]="project.name">
-        <button class="close-btn" type="button" aria-label="Fechar" (click)="closeOverlay()">&times;</button>
-        <h2>{{project.name}}</h2>
+    <div #backdrop class="project-backdrop" (click)="closeOverlay()"></div>
+    <div #panel class="view-project" [class.no-image]="!project.imageUrl"
+        role="dialog" aria-modal="true" [attr.aria-label]="project.name">
+
+        <!-- Capa que imita o card durante o voo até o centro -->
+        <div class="flight-cover" [style.background-image]="project.imageUrl ? 'url(' + project.imageUrl + ')' : null">
+            <span>{{project.name}}</span>
+        </div>
+
+        <button class="close-btn reveal" style="--i: 0" type="button" aria-label="Fechar" (click)="closeOverlay()">&times;</button>
+
         @if (project.imageUrl) {
-            <div class="view-image" [style.background-image]="'url(' + project.imageUrl + ')'"></div>
+            <div class="view-image reveal" style="--i: 0"
+                [style.background-image]="'url(' + project.imageUrl + ')'"></div>
         }
-        @if (project.description) {
-            <p>{{project.description}}</p>
-        }
-        @if (formatPeriod(project); as period) {
-            <span class="period">{{period}}</span>
-        }
-        @if (project.iconsTech.length) {
-            <div class="techs">
-                @for (tech of project.iconsTech; track $index) {
-                    <i [class]="tech"></i>
-                }
-            </div>
-        }
-        @if (project.url) {
-            <button class="open-btn" type="button" (click)="openProject(project.url)">Abrir projeto</button>
-        }
+
+        <div class="view-info">
+            <h2 class="reveal" style="--i: 1">{{project.name}}</h2>
+            @if (formatPeriod(project); as period) {
+                <span class="period reveal" style="--i: 2">{{period}}</span>
+            }
+            @if (project.description) {
+                <p class="description reveal" style="--i: 3">{{project.description}}</p>
+            }
+            @if (project.iconsTech.length) {
+                <div class="techs reveal" style="--i: 4">
+                    @for (tech of project.iconsTech; track $index) {
+                        <i [class]="tech"></i>
+                    }
+                </div>
+            }
+            @if (project.url) {
+                <button class="open-btn reveal" style="--i: 5" type="button" (click)="openProject(project.url)">Abrir projeto</button>
+            }
+        </div>
     </div>
 }
