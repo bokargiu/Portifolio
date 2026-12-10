@@ -1,9 +1,13 @@
 <div class="content">
     <header [class.header]="headerHidden">
-        <app-header/>
+        <app-header (contactClick)="contactOpen = true"/>
     </header>
 
     <app-hero/>
-    <app-technologies/>
-    <app-projects/>
+    <app-technologies id="tecnologias"/>
+    <app-projects id="projetos"/>
+
+    @if (contactOpen) {
+        <app-contact-dialog (closed)="contactOpen = false"/>
+    }
 </div>

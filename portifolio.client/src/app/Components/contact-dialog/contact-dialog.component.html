@@ -1,0 +1,72 @@
+<div class="backdrop" (click)="close()"></div>
+
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="contact-title">
+    <button type="button" class="close-btn" aria-label="Fechar" (click)="close()">&times;</button>
+
+    @if (!sent) {
+        <h2 id="contact-title">Contato / Orçamento</h2>
+        <p class="subtitle">Sua mensagem será aberta no WhatsApp, pronta para enviar.</p>
+
+        <form (ngSubmit)="send()" autocomplete="on">
+            <label>
+                Nome
+                <input type="text" name="name" [(ngModel)]="name" required maxlength="80" placeholder="Seu nome">
+            </label>
+
+            <label>
+                Assunto
+                <select name="subject" [(ngModel)]="subject">
+                    @for (s of config.contact.subjects; track s.id) {
+                        <option [value]="s.id">{{ s.label }}</option>
+                    }
+                </select>
+            </label>
+
+            <label>
+                Mensagem
+                <textarea name="message" rows="5" [(ngModel)]="message" required
+                    [attr.maxlength]="limits.maxMessageLength"
+                    placeholder="Conte um pouco sobre o que você precisa"></textarea>
+                <small class="counter">{{ message.length }}/{{ limits.maxMessageLength }}</small>
+            </label>
+
+            <!-- Honeypot: escondido de pessoas, visível para bots -->
+            <div class="hp" aria-hidden="true">
+                <label>Website <input type="text" name="website" [(ngModel)]="website" tabindex="-1" autocomplete="off"></label>
+            </div>
+
+            <div class="captcha" [class.ok]="challengeOk">
+                <label class="check">
+                    <input type="checkbox" name="notRobot" [(ngModel)]="notRobot" (change)="onRobotToggle()">
+                    <span class="box"></span>
+                    Não sou um robô
+                </label>
+
+                @if (notRobot) {
+                    <div class="challenge">
+                        <span>Quanto é {{ challengeA }} + {{ challengeB }}?</span>
+                        <input type="number" name="challenge" inputmode="numeric" [(ngModel)]="challengeAnswer" aria-label="Resposta">
+                        <button type="button" class="refresh" title="Outra pergunta" aria-label="Outra pergunta" (click)="newChallenge()">
+                            <span class="material-icons">refresh</span>
+                        </button>
+                    </div>
+                }
+            </div>
+
+            @if (error) {
+                <p class="error">{{ error }}</p>
+            }
+
+            <button type="submit" class="send" [disabled]="!formOk">
+                Enviar pelo WhatsApp
+            </button>
+        </form>
+    } @else {
+        <div class="done">
+            <span class="material-icons">check_circle</span>
+            <h2>Quase lá!</h2>
+            <p>O WhatsApp foi aberto em outra aba com sua mensagem. É só tocar em enviar.</p>
+            <button type="button" class="send" (click)="close()">Fechar</button>
+        </div>
+    }
+</div>

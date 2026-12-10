@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import * as THREE from 'three';
+import { siteConfig } from '../../site.config';
 
 interface TetraAnimation {
   mesh: THREE.Mesh;
@@ -23,6 +24,8 @@ interface TetraAnimation {
   styleUrl: './hero.component.scss'
 })
 export class HeroComponent implements AfterViewInit {
+
+  readonly social = siteConfig.social;
 
   @ViewChild('canvasContainer', { static: true })
   private canvasContainer!: ElementRef<HTMLDivElement>;

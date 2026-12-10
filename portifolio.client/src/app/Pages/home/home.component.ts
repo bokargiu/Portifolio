@@ -3,6 +3,7 @@ import { HeaderComponent } from '../../Components/header/header.component';
 import { HeroComponent } from '../../Components/hero/hero.component';
 import { TechnologiesComponent } from '../../Components/technologies/technologies.component';
 import { ProjectsComponent } from '../../Components/projects/projects.component';
+import { ContactDialogComponent } from '../../Components/contact-dialog/contact-dialog.component';
 
 @Component({
   selector: 'app-home',
@@ -11,7 +12,8 @@ import { ProjectsComponent } from '../../Components/projects/projects.component'
     HeaderComponent,
     HeroComponent,
     TechnologiesComponent,
-    ProjectsComponent
+    ProjectsComponent,
+    ContactDialogComponent
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
@@ -19,6 +21,7 @@ import { ProjectsComponent } from '../../Components/projects/projects.component'
 export class HomeComponent {
 
   headerHidden = false;
+  contactOpen = false;
   private lastPositionMouse = 0;
 
   @HostListener('window:scroll')
