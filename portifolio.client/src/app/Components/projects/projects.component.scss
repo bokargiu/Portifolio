@@ -79,12 +79,13 @@
     }
 }
 
-// Overlay do projeto (mesma animação de abertura das tecnologias)
+// Overlay do projeto
 .project-backdrop {
     position: fixed;
     inset: 0;
     z-index: 10;
-    background-color: rgba(0, 0, 0, 0.45);
+    background-color: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(3px);
 }
 
 .view-project {
@@ -94,78 +95,189 @@
     translate: -50% -50%;
     transform-origin: center center;
     z-index: 11;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
     box-sizing: border-box;
-    width: min(600px, 90vw);
-    max-height: 85vh;
-    overflow-y: auto;
+    width: min(900px, 92vw);
+    max-height: 88vh;
+    display: grid;
+    grid-template-columns: 45% 1fr;
+    gap: 28px;
+    padding: 24px;
+    border: 5px dotted #151515a8;
     border-radius: 5px;
     background-color: $background;
     color: #ffffffd3;
-    animation: view-project 1.5s ease-out forwards;
+    overflow: hidden;
 
-    & > * {
-        visibility: hidden;
-        animation: surgir-project 0.7s 1.5s forwards;
+    &.no-image {
+        grid-template-columns: 1fr;
+        width: min(620px, 92vw);
     }
 
-    h2 {
-        text-align: center;
-        margin: 0;
-        font-size: 35px;
+    @media (max-width: 700px) {
+        grid-template-columns: 1fr;
+        grid-template-rows: 170px auto;
+        gap: 16px;
+        padding: 16px;
+
+        &.no-image {
+            grid-template-rows: auto;
+        }
+    }
+
+    .flight-cover {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #1b1622;
+        background-size: cover;
+        background-position: center;
+        pointer-events: none;
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-color: #00000092;
+        }
+
+        span {
+            position: relative;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 2px 2px 10px #ffffff35;
+        }
+    }
+
+    .reveal {
+        opacity: 0;
+        translate: 0 14px;
+    }
+
+    &.is-open .reveal {
+        animation: reveal-project 0.5s calc(var(--i, 0) * 90ms) cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
     }
 
     .view-image {
-        width: 100%;
-        height: 200px;
-        flex-shrink: 0;
+        height: 100%;
+        min-height: 280px;
+
+        @media (max-width: 700px) {
+            min-height: 0;
+        }
+
         border-radius: 5px;
+        border: 2px dashed #3b3b3bbd;
         background-size: cover;
         background-position: center;
         background-repeat: no-repeat;
     }
 
-    p {
-        font-size: medium;
-        text-align: justify;
+    .view-info {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 0;
+    }
+
+    h2 {
         margin: 0;
-        width: 100%;
+        padding-right: 30px;
+        font-size: 32px;
+        line-height: 1.15;
+        text-shadow: 2px 2px 10px #ffffff20;
+
+        @media (max-width: 700px) {
+            font-size: 26px;
+        }
     }
 
     .period {
         font-size: 14px;
         opacity: 0.7;
+        letter-spacing: 0.5px;
+        border-left: 3px solid rgb(179, 0, 255);
+        padding-left: 8px;
+    }
+
+    .description {
+        max-height: min(260px, calc(88vh - 220px));
+        margin: 0;
+
+        @media (max-width: 700px) {
+            max-height: max(120px, calc(88vh - 430px));
+        }
+
+        padding-right: 10px;
+        font-size: medium;
+        line-height: 1.5;
+        text-align: justify;
+        overflow-y: auto;
+
+        // Scrollbar no tema do site (só aparece se o texto não couber)
+        @supports not selector(::-webkit-scrollbar) {
+            scrollbar-width: thin;
+            scrollbar-color: rgb(179, 0, 255) #ffffff0d;
+        }
+
+        &::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        &::-webkit-scrollbar-button {
+            display: none;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: #ffffff0d;
+            border-radius: 3px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: linear-gradient(rgb(179, 0, 255), #681c7a);
+            border-radius: 3px;
+        }
     }
 
     .techs {
         display: flex;
         flex-wrap: wrap;
-        justify-content: center;
         gap: 12px;
 
         i {
-            font-size: 30px;
+            font-size: 28px;
             text-shadow: 2px 2px 10px #ffffff20;
         }
     }
 
     .close-btn {
         position: absolute;
-        top: 6px;
-        right: 12px;
-        background: none;
+        top: 8px;
+        right: 14px;
+        z-index: 2;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background-color: #261f31cc;
         border: none;
         color: #ffffffd3;
-        font-size: 30px;
+        font-size: 26px;
         line-height: 1;
         cursor: pointer;
+        transition: color 0.2s, rotate 0.2s;
+
+        &:hover {
+            color: rgb(179, 0, 255);
+            rotate: 90deg;
+        }
     }
 
     .open-btn {
+        align-self: flex-start;
+        margin-top: auto;
+        flex-shrink: 0;
         padding: 8px 24px;
         border: 2px dashed #ffffff60;
         border-radius: 5px;
@@ -173,6 +285,7 @@
         color: #fff;
         font-size: 16px;
         cursor: pointer;
+        transition: filter 0.2s;
 
         &:hover {
             filter: brightness(1.15);
@@ -180,33 +293,9 @@
     }
 }
 
-@keyframes view-project {
-    0% {
-        padding: 0;
-        scale: 0 0.02;
-        border-top: 40px solid rgb(179, 0, 255);
-    }
-    70% {
-        border-top: 40px solid rgb(179, 0, 255);
-        padding: 0;
-        scale: 1 0.02;
-    }
-    70.1% {
-        border: 5px dotted #151515a8;
-    }
-    100% {
-        padding: 20px 40px;
-        scale: 1 1;
-        box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.214);
-        border: 5px dotted #151515a8;
-    }
-}
-
-@keyframes surgir-project {
-    0% {
-        visibility: hidden;
-    }
-    100% {
-        visibility: visible;
+@keyframes reveal-project {
+    to {
+        opacity: 1;
+        translate: 0 0;
     }
 }
