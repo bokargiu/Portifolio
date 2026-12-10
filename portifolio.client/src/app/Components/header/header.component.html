@@ -1,8 +1,18 @@
-<div class="content">
-    <div class="start">
+<nav class="content">
+    <a class="brand" href="#" (click)="scrollToTop($event)">Bokargiu</a>
 
+    <ul class="links">
+        @for (link of links; track link.id) {
+            <li>
+                <a [href]="'#' + link.id" (click)="scrollTo($event, link.id)">{{ link.label }}</a>
+            </li>
+        }
+    </ul>
+
+    <div class="actions">
+        <button type="button" class="contact">Contato</button>
+        <button type="button" class="login" aria-label="Login / Registrar" title="Login / Registrar">
+            <span class="material-icons">account_circle</span>
+        </button>
     </div>
-    <button>
-        
-    </button>
-</div>
+</nav>
