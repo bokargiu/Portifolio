@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
+import { siteConfig } from '../../site.config';
 
 @Component({
   selector: 'app-header',
@@ -9,11 +10,10 @@ import { Component } from '@angular/core';
 })
 export class HeaderComponent {
 
-  links = [
-    { id: 'sobre', label: 'Sobre' },
-    { id: 'tecnologias', label: 'Tecnologias' },
-    { id: 'projetos', label: 'Projetos' }
-  ];
+  @Output() contactClick = new EventEmitter<void>();
+
+  readonly brand = siteConfig.brand;
+  readonly links = siteConfig.nav;
 
   scrollTo(event: Event, id: string): void {
     event.preventDefault();

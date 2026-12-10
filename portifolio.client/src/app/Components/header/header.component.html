@@ -1,5 +1,5 @@
 <nav class="content">
-    <a class="brand" href="#" (click)="scrollToTop($event)">Bokargiu</a>
+    <a class="brand" href="#" (click)="scrollToTop($event)">{{ brand }}</a>
 
     <ul class="links">
         @for (link of links; track link.id) {
@@ -10,7 +10,7 @@
     </ul>
 
     <div class="actions">
-        <button type="button" class="contact">Contato</button>
+        <button type="button" class="contact" (click)="contactClick.emit()">Contato</button>
         <button type="button" class="login" aria-label="Login / Registrar" title="Login / Registrar">
             <span class="material-icons">account_circle</span>
         </button>
