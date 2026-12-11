@@ -1,0 +1,71 @@
+<app-particles-background/>
+
+<main class="page">
+    <a routerLink="/" class="back">
+        <span class="material-icons">arrow_back</span>
+        Voltar
+    </a>
+
+    <section class="card">
+        <h1 class="brand">{{ brand }}</h1>
+
+        <div class="tabs" role="tablist">
+            <button type="button" role="tab" [class.active]="mode === 'login'"
+                [attr.aria-selected]="mode === 'login'" (click)="setMode('login')">Entrar</button>
+            <button type="button" role="tab" [class.active]="mode === 'register'"
+                [attr.aria-selected]="mode === 'register'" (click)="setMode('register')">Criar conta</button>
+            <span class="indicator" [class.right]="mode === 'register'"></span>
+        </div>
+
+        <form (ngSubmit)="submit()" novalidate>
+            @if (mode === 'login') {
+                <label class="field">
+                    <span class="material-icons">person</span>
+                    <input type="text" name="nameOrEmail" [(ngModel)]="nameOrEmail"
+                        placeholder="Usuário ou e-mail" autocomplete="username" required>
+                </label>
+            } @else {
+                <label class="field">
+                    <span class="material-icons">person</span>
+                    <input type="text" name="name" [(ngModel)]="name"
+                        placeholder="Nome de usuário" autocomplete="username" maxlength="50" required>
+                </label>
+                <label class="field">
+                    <span class="material-icons">mail</span>
+                    <input type="email" name="email" [(ngModel)]="email"
+                        placeholder="E-mail" autocomplete="email" required>
+                </label>
+            }
+
+            <label class="field">
+                <span class="material-icons">lock</span>
+                <input [type]="showPassword ? 'text' : 'password'" name="password" [(ngModel)]="password"
+                    placeholder="Senha" [autocomplete]="mode === 'login' ? 'current-password' : 'new-password'" required>
+                <button type="button" class="toggle" (click)="showPassword = !showPassword"
+                    [attr.aria-label]="showPassword ? 'Esconder senha' : 'Mostrar senha'">
+                    <span class="material-icons">{{ showPassword ? 'visibility_off' : 'visibility' }}</span>
+                </button>
+            </label>
+
+            @if (mode === 'register') {
+                <label class="field">
+                    <span class="material-icons">lock</span>
+                    <input [type]="showPassword ? 'text' : 'password'" name="confirmPassword"
+                        [(ngModel)]="confirmPassword" placeholder="Confirmar senha" autocomplete="new-password" required>
+                </label>
+            }
+
+            @if (error) {
+                <p class="error" role="alert">{{ error }}</p>
+            }
+
+            <button type="submit" class="submit" [disabled]="loading">
+                @if (loading) {
+                    <span class="spinner"></span>
+                } @else {
+                    {{ mode === 'login' ? 'Entrar' : 'Criar conta' }}
+                }
+            </button>
+        </form>
+    </section>
+</main>
