@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import * as THREE from 'three';
@@ -23,7 +23,7 @@ interface TetraAnimation {
   templateUrl: './hero.component.html',
   styleUrl: './hero.component.scss'
 })
-export class HeroComponent implements AfterViewInit {
+export class HeroComponent implements AfterViewInit, OnDestroy {
 
   readonly social = siteConfig.social;
 
@@ -41,9 +41,16 @@ export class HeroComponent implements AfterViewInit {
   private fps = 25;
   private frameInterval = 1000 / this.fps;
   private lastFrameTime = 0;
+  private frameId = 0;
 
   ngAfterViewInit(): void {
     this.initThree();
+  }
+
+  // Para a animação ao sair da página (ex.: ir para /login)
+  ngOnDestroy(): void {
+    cancelAnimationFrame(this.frameId);
+    this.render?.dispose();
   }
 
   private initThree() {
@@ -240,7 +247,7 @@ export class HeroComponent implements AfterViewInit {
   }
 
   private animate = (currentTime: number) => {
-    requestAnimationFrame(this.animate);
+    this.frameId = requestAnimationFrame(this.animate);
 
     const deltaTime = currentTime - this.lastFrameTime;
 

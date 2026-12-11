@@ -11,8 +11,16 @@
 
     <div class="actions">
         <button type="button" class="contact" (click)="contactClick.emit()">Contato</button>
-        <button type="button" class="login" aria-label="Login / Registrar" title="Login / Registrar">
-            <span class="material-icons">account_circle</span>
-        </button>
+        @if (auth.isLoggedIn()) {
+            <button type="button" class="login" (click)="logout()"
+                [attr.aria-label]="'Sair' + (auth.userName() ? ' (' + auth.userName() + ')' : '')"
+                [title]="'Sair' + (auth.userName() ? ' (' + auth.userName() + ')' : '')">
+                <span class="material-icons">logout</span>
+            </button>
+        } @else {
+            <a routerLink="/login" class="login" aria-label="Login / Registrar" title="Login / Registrar">
+                <span class="material-icons">account_circle</span>
+            </a>
+        }
     </div>
 </nav>
