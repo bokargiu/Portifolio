@@ -1,15 +1,28 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { api } from '../../main';
 
 const TOKEN_KEY = 'auth:token';
+
+interface TokenPayload {
+  exp?: number;
+  unique_name?: string;
+  name?: string;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private http = inject(HttpClient);
+
+  private readonly payload = signal<TokenPayload | null>(this.readValidPayload());
+
+  /** true enquanto houver um token salvo e ainda não expirado */
+  readonly isLoggedIn = computed(() => this.payload() !== null);
+  /** Nome do usuário logado, lido do token */
+  readonly userName = computed(() => this.payload()?.unique_name ?? this.payload()?.name ?? '');
 
   /** A API devolve o JWT como texto puro */
   login(nameOrEmail: string, password: string): Observable<string> {
@@ -26,24 +39,34 @@ export class AuthService {
 
   logout(): void {
     localStorage.removeItem(TOKEN_KEY);
+    this.payload.set(null);
   }
 
   get token(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
-  }
-
-  get isLoggedIn(): boolean {
-    const token = this.token;
-    if (!token) return false;
-    try {
-      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      return !payload.exp || payload.exp * 1000 > Date.now();
-    } catch {
-      return false;
-    }
+    return this.isLoggedIn() ? localStorage.getItem(TOKEN_KEY) : null;
   }
 
   private saveToken(token: string): void {
     localStorage.setItem(TOKEN_KEY, token);
+    this.payload.set(this.readValidPayload());
+  }
+
+  private readValidPayload(): TokenPayload | null {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) return null;
+    try {
+      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const json = decodeURIComponent(
+        Array.from(atob(base64), c => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')).join('')
+      );
+      const payload: TokenPayload = JSON.parse(json);
+      if (payload.exp && payload.exp * 1000 <= Date.now()) {
+        localStorage.removeItem(TOKEN_KEY);
+        return null;
+      }
+      return payload;
+    } catch {
+      return null;
+    }
   }
 }

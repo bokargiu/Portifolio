@@ -1,6 +1,7 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { siteConfig } from '../../site.config';
+import { AuthService } from '../../Services/auth.service';
 
 @Component({
   selector: 'app-header',
@@ -15,6 +16,11 @@ export class HeaderComponent {
 
   readonly brand = siteConfig.brand;
   readonly links = siteConfig.nav;
+  readonly auth = inject(AuthService);
+
+  logout(): void {
+    this.auth.logout();
+  }
 
   scrollTo(event: Event, id: string): void {
     event.preventDefault();
